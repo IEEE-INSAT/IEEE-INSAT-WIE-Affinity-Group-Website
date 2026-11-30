@@ -1,10 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import team from "../../data/team";
 import Icon from "../Icon/Icon";
-import useCarousel from "../../hooks/useCarousel";
+import prefersReducedMotion from "../../utils/reducedMotion";
 import "./Team.css";
 
-const pad = (n) => String(n).padStart(2, "0");
 const initials = (name) =>
   name
     .split(/\s+/)
@@ -13,8 +12,10 @@ const initials = (name) =>
     .join("")
     .toUpperCase();
 
-// the chair opens the carousel, in the middle
-const START = Math.max(0, team.findIndex((m) => m.tier === 1));
+const TILT = [-2.4, 1.8, -1.2, 2.2, -1.8, 1, 2.6];
+const SPEED = 0.5; // px per frame when it drifts on its own
+const STEP = 340; // px the arrow moves the strip
+const COPIES = 4; // the strip is repeated so it fills wide screens and loops without a seam
 
 const Portrait = ({ m }) => {
   const [ok, setOk] = useState(true);
@@ -32,11 +33,68 @@ const Portrait = ({ m }) => {
   );
 };
 
-// Coverflow: everyone has the same card size; the one in the middle is "lit"
-// (in colour, pink glow), the others stay dark. It scrolls by itself, pauses on hover,
-// and you can click a card, swipe, or use the arrows.
+// The board, like the events: a strip of portraits drifting sideways on its own,
+// forever. Hover to pause (and read about someone), the arrow glides it forward.
 const Team = () => {
-  const { index, setIndex, go, offset, handlers, wasSwipe } = useCarousel(team.length, START, 3800);
+  const trackRef = useRef(null);
+  const st = useRef({ x: 0, target: null, paused: false });
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const s = st.current;
+    const auto = !prefersReducedMotion();
+    let raf = 0;
+    const tick = () => {
+      const period = track.scrollWidth / COPIES;
+      if (s.target !== null) {
+        const d = s.target - s.x;
+        s.x += d * 0.09;
+        if (Math.abs(d) < 0.5) {
+          s.x = s.target;
+          s.target = null;
+        }
+      } else if (auto && !s.paused) {
+        s.x += SPEED;
+      }
+      if (period > 0 && s.x >= period) {
+        s.x -= period;
+        if (s.target !== null) s.target -= period;
+      }
+      track.style.transform = `translate3d(${-s.x}px, 0, 0)`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const next = () => {
+    const s = st.current;
+    s.target = (s.target ?? s.x) + STEP;
+  };
+
+  const card = (m, k, copy) => (
+    <article
+      key={`${copy}-${m.slug}`}
+      className={`tm-card ${k % 2 ? "tm-card--low" : ""}`}
+      style={{ "--tilt": `${TILT[k % TILT.length]}deg` }}
+      aria-hidden={copy ? "true" : undefined}
+    >
+      <span className="tm-card__photo" data-tilt="">
+        <Portrait m={m} />
+        <span className="tm-card__tag">{m.tag}</span>
+        <span className="tm-card__peek">
+          <span>{m.about}</span>
+          {m.linkedin && (
+            <a href={m.linkedin} target="_blank" rel="noopener noreferrer" tabIndex={copy ? -1 : 0} aria-label={`${m.name} on LinkedIn`}>
+              <Icon name="linkedin" size={15} /> LinkedIn
+            </a>
+          )}
+        </span>
+      </span>
+      <span className="tm-card__name">{m.name}</span>
+      <span className="tm-card__role">{m.role}</span>
+    </article>
+  );
 
   return (
     <section id="team" className="section team" data-bg="dark">
@@ -49,70 +107,30 @@ const Team = () => {
             The people <em>behind WIE INSAT</em>
           </h2>
           <p className="lead reveal" style={{ "--d": "0.16s" }}>
-            Seven students, one purpose. The board turns on its own, or pick someone to bring them
-            into the light.
+            Seven students, one purpose. Hover someone to meet them.
           </p>
         </div>
       </div>
 
-      <div className="tm-stage reveal" style={{ "--d": "0.1s" }} {...handlers} tabIndex={0} aria-label="Board carousel, use the arrow keys">
-        {team.map((m, k) => {
-          const off = offset(k);
-          const abs = Math.abs(off);
-          return (
-            <div
-              key={m.slug}
-              className={`tm-card ${off === 0 ? "is-lit" : ""}`}
-              style={{ "--off": off, "--abs": abs, zIndex: 20 - abs }}
-              onClick={() => !wasSwipe() && setIndex(k)}
-              aria-label={`${m.name}, ${m.role}`}
-              aria-current={off === 0}
-            >
-              <Portrait m={m} />
-              <span className="tm-glow" aria-hidden="true" />
-              <span className="tm-tag">{m.tag}</span>
-
-              {/* contact icons, stacked on the side of the card */}
-              <span className="tm-links">
-                {m.linkedin && (
-                  <a href={m.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${m.name} on LinkedIn`} title="LinkedIn" onClick={(e) => e.stopPropagation()} tabIndex={off === 0 ? 0 : -1}>
-                    <Icon name="linkedin" size={16} />
-                  </a>
-                )}
-                {m.phone && (
-                  <a href={`tel:${m.phone.replace(/\s/g, "")}`} aria-label={`Call ${m.name}: ${m.phone}`} title={m.phone} onClick={(e) => e.stopPropagation()} tabIndex={off === 0 ? 0 : -1}>
-                    <Icon name="phone" size={16} />
-                  </a>
-                )}
-                {m.email && (
-                  <a href={`mailto:${m.email}`} aria-label={`Email ${m.name}`} title={m.email} onClick={(e) => e.stopPropagation()} tabIndex={off === 0 ? 0 : -1}>
-                    <Icon name="mail" size={16} />
-                  </a>
-                )}
-              </span>
-
-              <span className="tm-name">
-                <b>{m.name}</b>
-                <small>{m.role}</small>
-              </span>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="container">
-
-        <div className="tm-controls">
-          <button onClick={() => go(-1)} aria-label="Previous member">
-            <Icon name="arrow" size={18} className="flip" />
-          </button>
-          <span className="tm-count">
-            {pad(index + 1)} / {pad(team.length)}
-          </span>
-          <button onClick={() => go(1)} aria-label="Next member">
-            <Icon name="arrow" size={18} />
-          </button>
+      <div
+        className="tm-rail reveal"
+        style={{ "--d": "0.1s" }}
+        onMouseEnter={() => (st.current.paused = true)}
+        onMouseLeave={() => (st.current.paused = false)}
+      >
+        <div className="tm-marquee">
+          <div className="tm-track" ref={trackRef}>
+            {Array.from({ length: COPIES }, (_, copy) => (
+              <div className="tm-strip" key={copy}>
+                {team.map((m, k) => card(m, k, copy))}
+              </div>
+            ))}
+          </div>
         </div>
+
+        <button className="tm-next" onClick={next} aria-label="Next members">
+          <span aria-hidden="true">→</span>
+        </button>
       </div>
     </section>
   );

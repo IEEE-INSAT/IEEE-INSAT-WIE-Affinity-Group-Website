@@ -1,7 +1,5 @@
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import gaPhoto from "../../assets/hero-general-assembly.jpg";
-import markWhite from "../../assets/mark-white.png";
-import prefersReducedMotion from "../../utils/reducedMotion";
 import Icon from "../Icon/Icon";
 import Gear from "../Gear/Gear";
 import "./Hero.css";
@@ -16,38 +14,8 @@ const DUST = [
 ];
 
 const Hero = () => {
-  const ref = useRef(null);
-
-  // the 3D orb follows the mouse
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || prefersReducedMotion() || !window.matchMedia("(hover: hover)").matches) return undefined;
-    let raf = 0;
-    let tx = 0;
-    let ty = 0;
-    let x = 0;
-    let y = 0;
-    const loop = () => {
-      x += (tx - x) * 0.06;
-      y += (ty - y) * 0.06;
-      el.style.setProperty("--px", x.toFixed(4));
-      el.style.setProperty("--py", y.toFixed(4));
-      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.0005 ? requestAnimationFrame(loop) : 0;
-    };
-    const onMove = (e) => {
-      tx = e.clientX / window.innerWidth - 0.5;
-      ty = e.clientY / window.innerHeight - 0.5;
-      if (!raf) raf = requestAnimationFrame(loop);
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-
   return (
-    <section id="home" className="hero" data-bg="dark" ref={ref}>
+    <section id="home" className="hero" data-bg="dark">
       {/* background: the board at the General Assembly, veiled, + aurora + grain */}
       <div className="hero__bg" aria-hidden="true">
         <div className="hero__photo-bg">
@@ -93,19 +61,8 @@ const Hero = () => {
           </div>
         </div>
 
-        {/* 3D: a gyroscope of glowing rings around the Wie mark */}
-        <div className="hero__3d hero__in" style={{ "--d": "0.35s" }} aria-hidden="true">
-          <div className="orb">
-            <span className="orb__halo" />
-            <span className="orb__ring orb__ring--1"><i /></span>
-            <span className="orb__ring orb__ring--2"><i /></span>
-            <span className="orb__ring orb__ring--3"><i /></span>
-            <span className="orb__ring orb__ring--4"><i /></span>
-            <span className="orb__core">
-              <img src={markWhite} alt="" />
-            </span>
-          </div>
-        </div>
+        {/* the 3D orb is drawn over this spot at the top of the page (components/Orb), then flies to the corner */}
+        <div className="hero__3d" id="orb-slot" aria-hidden="true" />
       </div>
 
       <div className="hero__ticker" aria-hidden="true">

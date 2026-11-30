@@ -9,6 +9,7 @@ import Team from "./components/Team/Team";
 import Join from "./components/Join/Join";
 import Footer from "./components/Footer/Footer";
 import Intro from "./components/Intro/Intro";
+import Orb from "./components/Orb/Orb";
 import useReveal from "./hooks/useReveal";
 import useSpotlight from "./hooks/useSpotlight";
 import useBackdrop from "./hooks/useBackdrop";
@@ -36,6 +37,7 @@ function App() {
         <Join />
       </main>
       <Footer />
+      <Orb />
     </>
   );
 }
