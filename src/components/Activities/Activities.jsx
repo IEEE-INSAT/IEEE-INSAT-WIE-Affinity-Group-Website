@@ -56,6 +56,7 @@ const Activities = () => (
           <article
             key={it.title}
             className={`bento__item mv ${it.size === "lg" ? "bento__item--lg" : ""} reveal`}
+            data-tilt=""
             style={{ "--d": `${i * 0.08}s` }}
             tabIndex={0}
           >

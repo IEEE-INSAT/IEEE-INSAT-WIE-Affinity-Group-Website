@@ -58,7 +58,7 @@ const About = () => (
 
     <div className="container about__values">
       {VALUES.map((v, i) => (
-        <article className="value spot reveal" key={v.title} style={{ "--d": `${i * 0.1}s` }}>
+        <article className="value spot reveal" data-tilt="" key={v.title} style={{ "--d": `${i * 0.1}s` }}>
           <div className="value__top">
             <span className="value__num">0{i + 1}</span>
             <Gear className="value__gear" />

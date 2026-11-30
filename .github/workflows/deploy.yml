@@ -1,0 +1,52 @@
+name: Deploy to the .tn hosting (FTP)
+
+# Rebuilds the site and uploads it by FTP every time something is pushed to main.
+# The FTP credentials are NOT written here: they are read from the repository secrets
+# (Settings > Secrets and variables > Actions):
+#   FTP_SERVER      e.g. ftp.your-domain.tn  (host only, no ftp:// and no path)
+#   FTP_USERNAME
+#   FTP_PASSWORD
+#   FTP_SERVER_DIR  optional, folder of the site on the server, ending with "/"
+#                   (e.g. public_html/ or www/). Defaults to ./
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # lets you re-run it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+# only one deployment at a time; a newer push cancels the waiting one
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          CI: false # don't fail the build on lint warnings
+
+      - name: Upload by FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./build/
+          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}

@@ -13,12 +13,14 @@ import useReveal from "./hooks/useReveal";
 import useSpotlight from "./hooks/useSpotlight";
 import useBackdrop from "./hooks/useBackdrop";
 import useMotion from "./hooks/useMotion";
+import useTilt from "./hooks/useTilt";
 
 function App() {
   useReveal("home");
   useSpotlight();
   useBackdrop("home");
   useMotion("home");
+  useTilt("home");
 
   return (
     <>

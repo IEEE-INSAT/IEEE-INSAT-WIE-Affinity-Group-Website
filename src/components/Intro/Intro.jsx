@@ -4,6 +4,9 @@ import prefersReducedMotion from "../../utils/reducedMotion";
 import "./Intro.css";
 
 const ARC = "IEEE Women in Engineering";
+const MERIDIANS = [0, 30, 60, 90, 120, 150];
+// latitude circles: [height on the axis (-1..1), radius (cos)]
+const PARALLELS = [[-0.7, 0.714], [-0.35, 0.937], [0, 1], [0.35, 0.937], [0.7, 0.714]];
 const LINE = "WIE AFFINITY GROUP";
 
 // Opening sequence: the WIE logo builds itself, piece by piece, the way it is drawn:
@@ -73,6 +76,21 @@ const Intro = ({ onDone }) => {
       </span>
 
       <div className="intro__stage" aria-hidden="true">
+        {/* 3D: a wireframe globe turning behind the logo, it bursts open with the iris */}
+        <div className="intro__globe">
+          <div className="globe">
+            {MERIDIANS.map((a) => (
+              <span key={`m${a}`} className="globe__m" style={{ "--a": `${a}deg` }} />
+            ))}
+            {PARALLELS.map(([h, k]) => (
+              <span key={`p${h}`} className="globe__p" style={{ "--h": h, "--k": k }} />
+            ))}
+            <span className="globe__dot globe__dot--1" />
+            <span className="globe__dot globe__dot--2" />
+            <span className="globe__dot globe__dot--3" />
+          </div>
+        </div>
+
         {/* the arc of the WIE logo: "IEEE Women in Engineering", written letter by letter */}
         <svg className="intro__arc" viewBox="0 0 300 300">
           <defs>

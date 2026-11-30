@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import markPlum from "../../assets/mark-plum.png";
-import markWhite from "../../assets/mark-white.png";
+import logoPlum from "../../assets/logo-plum.png";
+import logoWhite from "../../assets/logo-white.png";
+import sbLogo from "../../assets/ieee-insat-sb.png";
 import Icon from "../Icon/Icon";
 import "./Navbar.css";
 
@@ -13,6 +14,22 @@ const LINKS = [
 ];
 
 const DARK = ["home", "events", "team"];
+
+// little sparkles twinkling around the logos
+const SPARKS = [
+  { x: "-6%", y: "8%", s: 10, d: "0s" },
+  { x: "38%", y: "-14%", s: 8, d: "0.7s" },
+  { x: "46%", y: "92%", s: 7, d: "1.4s" },
+  { x: "62%", y: "-6%", s: 9, d: "2.1s" },
+  { x: "101%", y: "70%", s: 8, d: "1s" },
+  { x: "92%", y: "-12%", s: 6, d: "2.6s" },
+];
+
+const Spark = ({ size }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+    <path d="M12 0c.6 5.6 6.4 11.4 12 12-5.6.6-11.4 6.4-12 12-.6-5.6-6.4-11.4-12-12C5.6 11.4 11.4 5.6 12 0z" fill="currentColor" />
+  </svg>
+);
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -51,11 +68,20 @@ const Navbar = () => {
   return (
     <header className={`nav ${scrolled ? "nav--scrolled" : ""} ${dark ? "nav--dark" : ""} ${open ? "nav--open" : ""}`}>
       <div className="nav__bar">
-        <a href="#home" className="nav__brand" onClick={close} aria-label="WIE INSAT home">
-          <img src={dark ? markWhite : markPlum} alt="" />
-          <span>
-            WIE <b>INSAT</b>
-          </span>
+        <a href="#home" className="nav__brand" onClick={close} aria-label="IEEE WIE INSAT home">
+          <img className="nav__wie" src={dark ? logoWhite : logoPlum} alt="IEEE Women in Engineering, INSAT" />
+          <span className="nav__sep" aria-hidden="true" />
+          <img className="nav__sb" src={sbLogo} alt="IEEE INSAT Student Branch" />
+          {SPARKS.map((p, i) => (
+            <span
+              key={i}
+              className="nav__spark"
+              style={{ left: p.x, top: p.y, animationDelay: p.d }}
+              aria-hidden="true"
+            >
+              <Spark size={p.s} />
+            </span>
+          ))}
         </a>
 
         <nav className="nav__links" aria-label="Main">
@@ -70,10 +96,6 @@ const Navbar = () => {
             </a>
           ))}
         </nav>
-
-        <a href="#join" className="btn btn--primary nav__cta" onClick={close}>
-          Join us
-        </a>
 
         <button
           className="nav__burger"
