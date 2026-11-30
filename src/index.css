@@ -1,72 +1,312 @@
-html, body {
-  position: relative;
+/* ==========================================================
+   WIE INSAT: design system
+   Plum from the logo, pink as the accent, calm neutrals.
+   ========================================================== */
+:root {
+  --ink: #1b0f24;
+  --ink-2: #4b3d55;
+  --ink-3: #7d7086;
+  --line: #ece4ef;
+  --bg: #ffffff;
+  --bg-soft: #fbf7fb;
+  --night: #140a1c;
+  --night-2: #1e1029;
+
+  --plum: #7a1f9a;
+  --plum-2: #9b3fbf;
+  --pink: #e84a95;
+  --pink-2: #ff7eb6;
+  --blush: #fde9f2;
+  --lilac: #f3e9fb;
+
+  --grad: linear-gradient(120deg, #7a1f9a 0%, #b03aa8 50%, #e84a95 100%);
+  --grad-text: linear-gradient(100deg, #ff9ccb 0%, #f06aa8 45%, #c58cf0 100%);
+
+  --font-head: "League Spartan", system-ui, sans-serif;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --r-sm: 10px;
+  --r: 16px;
+  --r-lg: 24px;
+  --shadow: 0 1px 2px rgba(27, 15, 36, 0.04), 0 8px 24px -12px rgba(27, 15, 36, 0.14);
+  --shadow-lg: 0 2px 4px rgba(27, 15, 36, 0.04), 0 24px 60px -24px rgba(27, 15, 36, 0.28);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --gutter: clamp(16px, 4vw, 48px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
   scroll-behavior: smooth;
-  /* height: 100vh; */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
   margin: 0;
-  height: 100%;
-  width: 100%;
-  /* overflow-x: hidden; */
+  /* one continuous background that changes tone with the section in view (useBackdrop) */
+  background: var(--page-bg, #eadcff);
+  transition: background-color 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
-/* body::-webkit-scrollbar {
-displa
-} */
-#root{
-  width: 100%;
-  overflow-x:unset;
+
+img {
+  max-width: 100%;
+  display: block;
 }
-@font-face {
-  font-family: nova;
-  src: url(./fonts/optima-nova-lt-light.otf);
+
+a {
+  color: inherit;
+  text-decoration: none;
 }
-@font-face {
-  font-family: second;
-  src: url(./fonts/bulgatti.ttf);
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
 }
-@font-face {
-  font-family: classy;
-  src: url(./fonts/marissa.ttf);
+
+::selection {
+  background: var(--pink);
+  color: #fff;
 }
-@font-face {
-  font-family: ivymode;
-  src: url(./fonts/ivymode.ttf);
+
+:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
-@font-face {
-  font-family:avenir;
-  src: url(./fonts/avenir.otf);
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
-@font-face {
-  font-family:montreal;
-  src: url(./fonts/montreal.otf);
+
+/* ---------- layout ---------- */
+.section {
+  position: relative;
+  padding: clamp(72px, 9vw, 120px) var(--gutter);
 }
-@font-face {
-  font-family:violante;
-  src: url(./fonts/violante.ttf);
+
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  position: relative;
 }
-@font-face {
-  font-family:campton;
-  src: url(./fonts/NexaLight.otf);
+
+.section-head {
+  max-width: 640px;
+  margin-bottom: clamp(36px, 5vw, 56px);
 }
-@font-face {
-  font-family:dosis;
-  src: url(./fonts/Dosis-Light.ttf);
+
+.section-head--center {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
 }
-@font-face {
-  font-family:cutive;
-  src: url(./fonts/panterik.ttf)
+
+/* ---------- type ---------- */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--plum);
+  font-family: var(--font-head);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
-@font-face {
-  font-family:space;
-  src: url(./fonts/space.ttf)
+
+/* a short gradient stroke before the label */
+.eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--grad);
 }
-@font-face {
-  font-family:five;
-  src: url(./fonts/FiveYearsLater.ttf)
+
+.eyebrow--dark {
+  color: var(--pink-2);
 }
-@font-face {
-  font-family:Quicksand;
-  src: url(./fonts/Quicksand.ttf)
+
+/* the little gear from the "i" of the WIE logo, used as our only ornament */
+.gear {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: none;
 }
-@font-face {
-  font-family:code;
-  src: url(./fonts/code.ttf)
+
+.h2 {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: clamp(28px, 3.2vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  margin: 16px 0 0;
+}
+
+.h2 em {
+  font-style: normal;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lead {
+  color: var(--ink-2);
+  font-size: 17px;
+  margin: 14px 0 0;
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 14.5px;
+  white-space: nowrap;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), background 0.25s, color 0.25s;
+}
+
+.btn svg {
+  transition: transform 0.25s var(--ease);
+}
+
+.btn:hover svg {
+  transform: translateX(3px);
+}
+
+.btn--primary {
+  color: #fff;
+  background: var(--grad);
+  box-shadow: 0 10px 24px -10px rgba(232, 74, 149, 0.7);
+}
+
+.btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -12px rgba(232, 74, 149, 0.8);
+}
+
+.btn--ghost {
+  color: var(--ink);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.btn--ghost:hover {
+  box-shadow: inset 0 0 0 1px var(--pink);
+  color: var(--pink);
+}
+
+.btn--glass {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.btn--glass:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* ---------- cursor spotlight for cards ---------- */
+.spot {
+  position: relative;
+  isolation: isolate;
+}
+
+.spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(360px circle at var(--sx, 50%) var(--sy, 50%), rgba(232, 74, 149, 0.1), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: -1;
+}
+
+.spot:hover::after {
+  opacity: 1;
+}
+
+/* ---------- reveal ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+  transition-delay: var(--d, 0s);
+}
+
+.reveal[data-in] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- living photos (see hooks/useMotion.js) ----------
+   Rounded frame; the photo inside is a little larger than the frame and
+   drifts with the scroll and toward the cursor. Uses the individual
+   `translate` / `scale` properties so it adds to any hover zoom. */
+.mv {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--mv-r, 22px);
+  isolation: isolate;
+}
+
+.mv > img {
+  scale: 1.12;
+  translate: calc(var(--mx, 0) * -14px) calc(var(--py, 0) * -34px + var(--my, 0) * -14px);
+  transition: translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: translate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv > img {
+    scale: 1;
+    translate: none;
+  }
 }

@@ -1,71 +1,173 @@
-@import url(https://fonts.googleapis.com/css?family=Open+Sans:700,300);
-.frame {
-  right: 10%;
-  top: 0;
-  position: absolute;
-  width: 35px;
-  display: none;
-  z-index: 999;
-  height: 100%;
-  overflow: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+.nav {
+  position: fixed;
+  inset: 14px var(--gutter) auto;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
 }
-.frame .center .middle:before,
-.frame .center .middle:after,
-.frame .center .middle {
-  width: 100%;
-  height: 0.19rem;
-  background: #fff;
-  border-radius: 0.3rem;
-  box-shadow: 1px 1px 2px rgba(30, 30, 30, 0.3);
-  z-index: 0;
-}
-.frame .center {
-  position: absolute;
 
+.nav__bar {
+  pointer-events: auto;
   width: 100%;
-  height: 100%;
+  max-width: 1180px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 60px;
+  padding: 0 10px 0 18px;
+  border-radius: 999px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(27, 15, 36, 0.06), 0 10px 30px -18px rgba(27, 15, 36, 0.35);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  transition: background 0.35s, color 0.35s, box-shadow 0.35s;
 }
-.frame .center input[type="checkbox"] {
-  position: absolute;
-  width: 100%;
-  height: 50%;
-  z-index: 1;
-  top: 25%;
-  opacity: 0;
+
+.nav--dark .nav__bar {
+  color: #fff;
+  background: rgba(20, 10, 28, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
-.frame .center .middle {
+
+.nav--dark:not(.nav--scrolled) .nav__bar {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.nav__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-head);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  margin-right: auto;
+}
+
+.nav__brand img {
+  height: 28px;
+  width: auto;
+}
+
+.nav__brand b {
+  font-weight: 700;
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav__links a {
   position: relative;
-  top: 50%;
-  transition: transform 0.3s 0s;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.78;
+  transition: opacity 0.2s, background 0.2s;
 }
-.frame .center .middle:before,
-.frame .center .middle:after {
+
+.nav__links a:hover {
+  opacity: 1;
+}
+
+.nav__links a.is-active {
+  opacity: 1;
+  background: rgba(232, 74, 149, 0.1);
+  color: var(--pink);
+}
+
+.nav--dark .nav__links a.is-active {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--pink-2);
+}
+
+.nav__cta {
+  height: 40px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+.nav__burger {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  place-items: center;
+}
+
+.nav__lines {
+  position: relative;
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+.nav__lines::before,
+.nav__lines::after {
   content: "";
   position: absolute;
-}
-.frame .center .middle:before {
-    transform: translateY(10px);
-  transition: bottom 0.3s 0.3s, transform 0.3s 0s;
-}
-.frame .center .middle:after {
-    transform: translateY(-10px);
-  transition: top 0.3s 0.3s, transform 0.3s 0s;
-}
-.frame.active .center input[type="checkbox"] + .middle {
-  transform: rotate(45deg);
-  transition: transform 0.3s 0.3s;
-}
-.frame.active .center input[type="checkbox"] + .middle:before {
-  bottom: 0;
-  transform: rotate(90deg);
-  transition: bottom 0.3s 0s, transform 0.3s 0.3s;
-}
-.frame.active .center input[type="checkbox"] + .middle:after {
-  top: 0;
-  transform: rotate(90deg);
-  transition: top 0.3s 0s, transform 0.3s 0.3s;
+  left: 0;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
 }
 
-/*# sourceMappingURL=index.css.map */
+.nav__lines::before {
+  top: -6px;
+}
+
+.nav__lines::after {
+  top: 6px;
+}
+
+@media (max-width: 880px) {
+  .nav__burger {
+    display: grid;
+  }
+
+  .nav__cta {
+    display: none;
+  }
+
+  .nav__bar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 56px;
+    border-radius: 28px;
+    padding: 7px 7px 7px 16px;
+    gap: 0;
+  }
+
+  .nav__links {
+    order: 3;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s var(--ease), padding 0.4s var(--ease);
+  }
+
+  .nav--open .nav__bar {
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--ink);
+  }
+
+  .nav--open .nav__links {
+    max-height: 340px;
+    padding: 10px 0 8px;
+  }
+
+  .nav__links a {
+    padding: 12px 14px;
+    font-size: 16px;
+    opacity: 1;
+  }
+}

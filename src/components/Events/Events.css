@@ -1,0 +1,420 @@
+/* ==========================================================
+   Events: a walk through time.
+   A horizontal strip of every event, year by year. It scrolls
+   sideways on its own (drag, swipe, arrows); the page never gets stuck.
+   ========================================================== */
+.events {
+  position: relative;
+  color: #fff;
+  overflow: hidden;
+  isolation: isolate;
+  /* a little colour on the dark */
+  background: radial-gradient(70% 60% at 85% 10%, rgba(232, 74, 149, 0.32), transparent 70%),
+    radial-gradient(60% 70% at 5% 90%, rgba(122, 31, 154, 0.55), transparent 70%),
+    linear-gradient(180deg, #24102f, #1a0b24);
+}
+
+.events__glow {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(90px);
+  animation: aurora 22s ease-in-out infinite alternate;
+}
+
+.events__glow--1 {
+  width: 520px;
+  height: 520px;
+  left: 30%;
+  top: 25%;
+  background: rgba(176, 58, 168, 0.3);
+}
+
+.events__glow--2 {
+  width: 420px;
+  height: 420px;
+  right: -120px;
+  bottom: -160px;
+  background: rgba(255, 126, 182, 0.25);
+  animation-delay: -11s;
+}
+
+.ev-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(80px, 9vw, 120px) 0 clamp(50px, 6vw, 80px);
+}
+
+/* ---------- header ---------- */
+.ev-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 18px 40px;
+  padding: 0 var(--gutter);
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.ev-title {
+  margin: 0;
+  max-width: 760px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: clamp(28px, 3.4vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.ev-title em {
+  font-style: normal;
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ev-sub {
+  margin: 10px 0 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 15.5px;
+}
+
+.ev-sub__hint {
+  color: var(--pink-2);
+}
+
+.ev-years {
+  display: flex;
+  gap: 4px;
+  padding-bottom: 4px;
+}
+
+.ev-years button {
+  position: relative;
+  padding: 6px 10px;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.4);
+  transition: color 0.3s;
+}
+
+.ev-years button::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  background: var(--grad);
+  transform: scaleX(0);
+  transition: transform 0.4s var(--ease);
+}
+
+.ev-years button:hover,
+.ev-years button.is-active {
+  color: #fff;
+}
+
+.ev-years button.is-active::after {
+  transform: none;
+}
+
+/* ---------- the strip ---------- */
+.ev-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 44px;
+  margin-top: 30px;
+  padding: 40px max(var(--gutter), calc((100vw - 1180px) / 2)) 50px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  cursor: grab;
+  user-select: none;
+  scrollbar-width: none;
+}
+
+.ev-track::-webkit-scrollbar {
+  display: none;
+}
+
+.ev-track.is-dragging {
+  cursor: grabbing;
+}
+
+.ev-track.is-dragging .ev-card {
+  pointer-events: none;
+}
+
+/* giant year, outlined: the photos pass in front of it */
+.ev-year {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 10px 0 0;
+  margin-right: -150px;
+  z-index: 0;
+}
+
+.ev-year__num {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: min(34vh, 300px);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 126, 182, 0.45);
+}
+
+.ev-year__count {
+  margin-top: 14px;
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--pink-2);
+}
+
+/* ---------- one event ---------- */
+.ev-card {
+  --h: min(48vh, 400px);
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: calc(var(--h) * 0.78);
+  text-align: left;
+  color: #fff;
+  transform: rotate(var(--tilt));
+  transition: transform 0.6s var(--ease);
+}
+
+.ev-card--low {
+  margin-top: 9vh;
+}
+
+.ev-card__photo {
+  position: relative;
+  display: block;
+  height: var(--h);
+  overflow: hidden;
+  border-radius: 26px;
+  --mv-r: 26px;
+  background: var(--night-2);
+  box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.ev-card__photo > img,
+.ev-card__photo .ev-cover-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease), filter 0.6s;
+  filter: saturate(0.9);
+}
+
+/* the description slides up over the photo on hover */
+.ev-card__peek {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 50px 16px 16px;
+  background: linear-gradient(180deg, transparent, rgba(20, 10, 28, 0.94) 38%);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.85);
+  transform: translateY(100%);
+  transition: transform 0.55s var(--ease);
+}
+
+.ev-card__peek span {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ev-card__peek b {
+  font-weight: 600;
+  color: var(--pink-2);
+}
+
+.ev-card:hover,
+.ev-card:focus-visible {
+  transform: rotate(0deg) translateY(-8px);
+}
+
+.ev-card:hover .ev-card__photo > img,
+.ev-card:focus-visible .ev-card__photo > img {
+  transform: scale(1.06);
+  filter: saturate(1.05);
+}
+
+.ev-card:hover .ev-card__peek,
+.ev-card:focus-visible .ev-card__peek {
+  transform: none;
+}
+
+.ev-card__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 12.5px;
+}
+
+.ev-card__meta time {
+  font-weight: 600;
+  color: var(--pink-2);
+}
+
+.ev-card__cat {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.ev-card__title {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.ev-end {
+  flex: none;
+  width: 300px;
+  padding-left: 30px;
+  border-left: 2px solid rgba(255, 126, 182, 0.4);
+}
+
+.ev-end p {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.ev-end a {
+  display: inline-block;
+  margin-top: 14px;
+  font-weight: 600;
+  color: var(--pink-2);
+}
+
+/* ---------- progress + arrows ---------- */
+.ev-foot {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 var(--gutter);
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  font-family: var(--font-head);
+}
+
+.ev-foot__count {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ev-foot__count i {
+  font-style: normal;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.ev-foot__bar {
+  flex: 1;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.ev-foot__bar span {
+  display: block;
+  height: 100%;
+  background: var(--grad);
+  transition: width 0.3s;
+}
+
+.ev-foot__year {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--pink-2);
+}
+
+.ev-foot button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  font-size: 18px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  transition: background 0.25s, color 0.25s, opacity 0.25s;
+}
+
+.ev-foot button:not(:disabled):hover {
+  background: #fff;
+  color: var(--pink);
+}
+
+.ev-foot button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 820px) {
+  .ev-track {
+    scroll-snap-type: x mandatory;
+    padding-top: 30px;
+    padding-bottom: 30px;
+    gap: 22px;
+  }
+
+  .ev-card {
+    --h: 340px;
+    scroll-snap-align: center;
+  }
+
+  .ev-card--low {
+    margin-top: 40px;
+  }
+
+  .ev-year {
+    margin-right: -90px;
+  }
+
+  .ev-year__num {
+    font-size: 150px;
+  }
+
+  .ev-card__peek {
+    transform: none;
+    background: linear-gradient(180deg, transparent, rgba(20, 10, 28, 0.9) 45%);
+  }
+
+  .ev-card__peek span {
+    -webkit-line-clamp: 3;
+  }
+
+  .ev-foot__bar {
+    display: none;
+  }
+}
