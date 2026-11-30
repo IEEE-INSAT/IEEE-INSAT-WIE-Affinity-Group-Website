@@ -42,10 +42,30 @@ jobs:
         env:
           CI: false # don't fail the build on lint warnings
 
+      # Cleans FTP_SERVER (removes ftp://, paths, ports, spaces) and checks that the
+      # host exists, with a clear message. The secret itself is never printed.
+      - name: Check FTP server
+        env:
+          RAW: ${{ secrets.FTP_SERVER }}
+        run: |
+          host="$(printf '%s' "$RAW" | tr -d '[:space:]')"
+          case "$host" in *"://"*) echo "::warning::FTP_SERVER contains a protocol (ftp://...), it was removed"; host="${host#*://}";; esac
+          case "$host" in */*) echo "::warning::FTP_SERVER contains a path (/...), it was removed"; host="${host%%/*}";; esac
+          case "$host" in *@*) echo "::warning::FTP_SERVER contains user@, it was removed"; host="${host##*@}";; esac
+          case "$host" in *:*) echo "::warning::FTP_SERVER contains a port (:21), it was removed"; host="${host%%:*}";; esac
+          if [ -z "$host" ]; then echo "::error::FTP_SERVER is empty"; exit 1; fi
+          echo "::add-mask::$host"
+          if ! getent hosts "$host" > /dev/null; then
+            echo "::error::FTP_SERVER ($(printf '%s' "$host" | wc -c) characters, ending in .${host##*.}) does not exist on the internet (DNS lookup failed). Check the exact FTP host in your hosting panel (FTP accounts)."
+            exit 1
+          fi
+          echo "FTP host found."
+          echo "FTP_HOST=$host" >> "$GITHUB_ENV"
+
       - name: Upload by FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ env.FTP_HOST }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./build/
